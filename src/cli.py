@@ -1,4 +1,4 @@
-"""Point d'entree unique des experiences.
+"""Point d'entree unique des experiences
 
 Remplace le Makefile sur Windows : une sous-commande = une experience
 reproductible (CLAUDE.md, livrable 2 « une commande par experience »).
