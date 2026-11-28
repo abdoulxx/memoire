@@ -36,3 +36,4 @@ data/*.tgz
 dist/
 build-verif/
 CLAUDE.md
+mobile

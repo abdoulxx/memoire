@@ -715,3 +715,30 @@ actif, archivee dans `data/archives/online/`) **et du run courant** `online_2026
   Decision : ne pas redemarrer `memoire-detection` avant cette echeance ; le correctif du
   notificateur (notifications par episode plutot que par fenetre) est code et teste mais pas
   deploye, pour la meme raison.
+
+## 2026-11-27 — Lot A de l'app mobile : onglet Simulation (hors ligne, S1-S4)
+
+Debut du cahier des charges mobile (`mobile/CLAUDE-code-app-mobile.md`), lot A : un onglet
+Simulation entierement hors ligne, rejouant un exemple deja produit par M3, pour la soutenance du
+10/12/2026.
+
+- **Export Python** (`src/evaluation/simulation_export.py`, commande `mdrift exporter-simulation`) :
+  relit les traces et le journal d'evenements deja ecrits par le rejeu (`results/runs/smd/
+  machine-3-4/<scenario>/{static,proposed}/seed42/`), sans jamais relancer de rejeu ni toucher
+  `results/summary.csv`. Sous-echantillonne a un pas fixe tout en gardant systematiquement les
+  fenetres en alerte et les evenements de derive (confirmation, promotion) — voir D53 pour le
+  detail et la raison. Choix de `machine-3-4`, graine 42 comme exemple : voir D52.
+- **App Flutter** (`app_mobile/`, nouveau projet) : `PlaybackController` pour la lecture point par
+  point (×1/×4/×16, pause/reprise/redemarrage), `SimulationRepository` pour charger les quatre
+  JSON embarques en asset, `DriftChart`/`ChartLegend` pour les deux graphiques synchronises (B0 et
+  P : score, seuil, alertes, debut de derive, confirmation/promotion sur P), `PlaybackMetrics` pour
+  les compteurs cumules (fausses alertes, reentrainements). Palette conforme au cahier des charges
+  (B0 gris #8C95A3, P orange #E8711F, seuil bleu #1F6FB5, alertes rouge, legende ≥ 14 pt).
+- **Verifie en direct** : build et lancement sur le simulateur iPhone 17 Pro Max (necessite de
+  relever `IPHONEOS_DEPLOYMENT_TARGET` de 13.0 a 15.0 dans le projet Xcode genere, Flutter/Xcode
+  installes ici visant iOS 15+ au minimum). L'onglet charge, affiche les quatre scenarios via le
+  selecteur et anime les deux graphiques sans reseau. Test de non-regression hors ligne pas encore
+  fait sur un telephone reel en mode avion (reste a faire, cf. critere de fin du lot A).
+- **A exploiter au memoire** : premier livrable visuel du chapitre 5 (demonstration) construit
+  entierement a partir de donnees du chapitre 6 (M3) deja publiees — aucune recomputation, aucun
+  nouveau chiffre, uniquement une autre presentation des memes resultats.

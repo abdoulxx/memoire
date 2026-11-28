@@ -1315,6 +1315,51 @@ def evenements_b0_vs_p_command(
     typer.echo(f"\n-> {sortie}")
 
 
+@app.command("exporter-simulation")
+def exporter_simulation_command(
+    machine: str = typer.Option(
+        "machine-3-4", help="Machine SMD rejouee (voir D52 : choix justifie, pas le plus flatteur)."
+    ),
+    seed: int = typer.Option(42, help="Graine du rejeu a exporter."),
+    scenarios: str = typer.Option(
+        "s1_soudaine,s2_incrementale,s3_graduelle,s4_recurrente",
+        help="Scenarios a exporter, separes par des virgules.",
+    ),
+    step: int = typer.Option(5, help="Pas du sous-echantillonnage (1 point garde sur `step`)."),
+    assets_dir: str = typer.Option(
+        "", help="Dossier de sortie. Vide = app_mobile/assets/simulation/."
+    ),
+) -> None:
+    """Exporte les traces deja rejouees vers l'onglet Simulation de l'app mobile.
+
+    Ne relance aucun rejeu : lit `results/runs/smd/<machine>/<scenario>/{static,
+    proposed}/seed<graine>/{traces.npz,metrics.json,events.jsonl}` et ecrit un
+    JSON par scenario (D52, D53 : choix de la machine et schema d'export).
+    """
+    from pathlib import Path
+
+    from src.evaluation.simulation_export import ASSETS_DIR, SCENARIOS, export_all
+
+    dossier = ASSETS_DIR if not assets_dir else Path(assets_dir)
+    noms_scenarios = tuple(s.strip() for s in scenarios.split(",") if s.strip())
+    inconnus = [s for s in noms_scenarios if s not in SCENARIOS]
+    if inconnus:
+        typer.echo(f"Scenario(s) inconnu(s) pour l'app mobile : {', '.join(inconnus)}")
+        raise typer.Exit(code=1)
+
+    try:
+        ecrits = export_all(
+            machine, seed=seed, scenarios=noms_scenarios, step=step, assets_dir=dossier
+        )
+    except FileNotFoundError as erreur:
+        typer.echo(str(erreur))
+        raise typer.Exit(code=1) from erreur
+
+    for scenario, chemin in ecrits.items():
+        typer.echo(f"{SCENARIOS[scenario]} ({scenario}) -> {chemin}")
+    typer.echo(f"\n{len(ecrits)} scenario(s) exporte(s) pour {machine}, graine {seed}.")
+
+
 # --- Injection d'anomalies sur le serveur (livrable M4, phase C) -------------
 # Les garde-fous du §4.3 vivent dans `infra/injector/injector.py` et non ici :
 # le CLI ne doit etre qu'une facon de les appeler, jamais une facon de les
