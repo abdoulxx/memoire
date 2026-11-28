@@ -9,7 +9,7 @@ Deux figures, qui repondent a deux questions du lecteur du memoire :
   metrique du SMD ? La serie d'origine et la serie derivee superposees, pour une
   machine reelle, les quatre scenarios cote a cote.
 
-Comme pour `figures.py` : PNG 300 dpi dans `docs/figures/`, legendes en
+Comme pour `figures.py` : PNG 300 dpi dans `figures/`, legendes en
 francais, aucun nom d'hote ni adresse (regle 4.3 du cadrage).
 """
 

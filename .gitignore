@@ -37,3 +37,8 @@ dist/
 build-verif/
 CLAUDE.md
 mobile
+
+# Journal de travail et notes internes (discussions avec Claude Code) :
+# utiles a la redaction du memoire, pas au public du depot. Seules les
+# figures (deplacees a la racine) restent versionnees.
+docs/

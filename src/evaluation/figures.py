@@ -4,7 +4,7 @@ Les figures sont generees depuis les traces `results/runs/.../traces.npz`, jamai
 en relancant un calcul : une figure du memoire correspond donc toujours a une
 execution identifiee par son `run_id`.
 
-Sortie : PNG 300 dpi dans `docs/figures/`, legendes en francais, sans nom
+Sortie : PNG 300 dpi dans `figures/`, legendes en francais, sans nom
 d'hote ni adresse (regle 4.3 du cadrage).
 """
 
@@ -22,7 +22,7 @@ import numpy as np  # noqa: E402
 from src.config import PROJECT_ROOT  # noqa: E402
 from src.evaluation.metrics import duration_hours  # noqa: E402
 
-FIGURES_DIR = PROJECT_ROOT / "docs" / "figures"
+FIGURES_DIR = PROJECT_ROOT / "figures"
 DPI = 300
 
 

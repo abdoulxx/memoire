@@ -454,7 +454,7 @@ def scenario_figures(
 ) -> None:
     """Produit les figures des quatre scenarios de derive (livrable M1).
 
-    Deux PNG dans `docs/figures/` : les profils temporels a(t) seuls, et l'effet
+    Deux PNG dans `figures/` : les profils temporels a(t) seuls, et l'effet
     de l'injection sur une metrique reelle du SMD.
     """
     from datasets.smd.loader import load_machine
@@ -1809,7 +1809,7 @@ def session_figure(
     """Trace le score et les alertes de B0, B1 et P sur une session, derive et anomalies marquees.
 
     Suppose que `mdrift session-replay <run_id>` a deja ecrit les traces des
-    strategies demandees. Ecrit `docs/figures/scores_session_<run_id>.png`.
+    strategies demandees. Ecrit `figures/scores_session_<run_id>.png`.
     """
     from src.evaluation.session_figures import plot_session_scores
 
