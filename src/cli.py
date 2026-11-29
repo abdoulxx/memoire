@@ -685,6 +685,7 @@ def figures_m3(
     import pandas as pd
 
     from src.evaluation.result_figures import (
+        _campagne_smd,
         plot_confirmations_contre_k,
         plot_cout_reentrainement,
         plot_f1_avant_apres,
@@ -694,7 +695,7 @@ def figures_m3(
     from src.evaluation.result_tables import ecrire_tableaux
 
     synthese = pd.read_csv(summary_path)
-    injectes = synthese[synthese.scenario != "none"]
+    injectes = _campagne_smd(synthese)
     if injectes.empty:
         typer.echo("Aucun rejeu avec derive injectee dans la synthese.")
         raise typer.Exit(code=1)

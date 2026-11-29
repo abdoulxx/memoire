@@ -82,6 +82,20 @@ PLAN: dict[str, dict[str, Any]] = {
 
 STRATEGIE_TESTEE = "proposed"
 
+# Perimetre exact des hypotheses du memoire : la campagne SMD d'evaluation sous
+# derive injectee (12 machines x 4 scenarios, D29/D30). `source == "smd"` exclut
+# les lignes de session serveur (`source == "serveur"`, scenario `reel`) que
+# `session-replay` ajoute a `results/summary.csv` pour les commandes `session-*`
+# sans etre une machine supplementaire de la campagne ; `scenario != "none"`
+# seul ne les filtrait pas (D52bis), faisant passer la ligne `tous` de 48 a 49
+# paires.
+SCENARIOS_INJECTES = ("s1_soudaine", "s2_incrementale", "s3_graduelle", "s4_recurrente")
+
+
+def _campagne_smd(table: pd.DataFrame) -> pd.DataFrame:
+    """Restreint a la campagne SMD sous derive injectee (le perimetre des hypotheses)."""
+    return table[(table.source == "smd") & (table.scenario.isin(SCENARIOS_INJECTES))]
+
 
 @dataclass(frozen=True)
 class Comparaison:
@@ -247,7 +261,7 @@ def tester(
     couples (machine, scenario) reunis, qui repond a la question globale.
     """
     table = pd.read_csv(summary_path)
-    table = table[table.scenario != "none"]
+    table = _campagne_smd(table)
     if scenarios:
         table = table[table.scenario.isin(scenarios)]
     if table.empty:
@@ -369,7 +383,7 @@ def tester_scenarios_agreges(
     (Kerby, 2014 : somme des rangs signes / somme totale des rangs, dans [-1, 1]).
     """
     table = pd.read_csv(summary_path)
-    table = table[table.scenario != "none"]
+    table = _campagne_smd(table)
     if table.empty:
         return pd.DataFrame()
 
@@ -471,7 +485,7 @@ def par_groupe(summary_path: Path | str = "results/summary.csv") -> pd.DataFrame
     Cette table permet de le voir sans refaire de test.
     """
     table = pd.read_csv(summary_path)
-    table = table[table.scenario != "none"].copy()
+    table = _campagne_smd(table).copy()
     if table.empty:
         return pd.DataFrame()
     table["groupe"] = table.machine.str.split("-").str[1]

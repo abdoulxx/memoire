@@ -24,6 +24,7 @@ from src.evaluation.hypotheses import tester_scenarios_agreges as lancer_les_tes
 def _synthese(lignes: list[dict]) -> pd.DataFrame:
     """Construit une synthese minimale, avec les colonnes que `tester` exige."""
     defauts = {
+        "source": "smd",
         "scenario": "s1_soudaine",
         "seed": 42,
         "f1_after": 0.0,
@@ -250,6 +251,54 @@ def test_chaque_scenario_est_teste_separement_puis_l_ensemble() -> None:
     assert scenarios == {"s1_soudaine", "s4_recurrente", "tous"}
     ensemble = resultats[(resultats.metrique == "f1") & (resultats.scenario == "tous")].iloc[0]
     assert ensemble.n_paires == 24  # 12 machines x 2 scenarios, apparies par flux
+
+
+def test_une_ligne_serveur_ne_change_pas_le_nombre_de_paires() -> None:
+    """`session-replay` ajoute des lignes `source == "serveur"` a `summary.csv`.
+
+    Elles servent aux commandes `session-*`, pas a la campagne SMD : une ligne
+    `serveur` / scenario `reel` ne doit ni creer de nouvelle paire, ni changer
+    `n_paires` sur les lignes existantes (regression du commit 7ce6aaa, qui
+    faisait passer la ligne `tous` de 48 a 49 paires).
+    """
+    lignes = []
+    for i in range(1, 13):
+        lignes.append({"machine": f"machine-1-{i}", "strategy": "proposed", "f1": 0.5})
+        lignes.append({"machine": f"machine-1-{i}", "strategy": "static", "f1": 0.2})
+    sans_serveur = _appliquer(_synthese(lignes))
+
+    lignes.append(
+        {
+            "source": "serveur",
+            "machine": "m6_session_01",
+            "scenario": "reel",
+            "strategy": "proposed",
+            "f1": 0.9,
+        }
+    )
+    lignes.append(
+        {
+            "source": "serveur",
+            "machine": "m6_session_01",
+            "scenario": "reel",
+            "strategy": "static",
+            "f1": 0.1,
+        }
+    )
+    avec_serveur = _appliquer(_synthese(lignes))
+
+    assert "reel" not in set(avec_serveur.scenario)
+    ligne_sans = sans_serveur[
+        (sans_serveur.hypothese == "H1")
+        & (sans_serveur.metrique == "f1")
+        & (sans_serveur.scenario == "s1_soudaine")
+    ].iloc[0]
+    ligne_avec = avec_serveur[
+        (avec_serveur.hypothese == "H1")
+        & (avec_serveur.metrique == "f1")
+        & (avec_serveur.scenario == "s1_soudaine")
+    ].iloc[0]
+    assert ligne_avec.n_paires == ligne_sans.n_paires == 12
 
 
 def test_le_scenario_sans_derive_est_exclu() -> None:

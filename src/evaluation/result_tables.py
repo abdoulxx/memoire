@@ -24,6 +24,7 @@ from src.evaluation.result_figures import (
     PROJECT_ROOT,
     SCENARIOS,
     STRATEGIES,
+    _campagne_smd,
     _machines_stables,
     _par_machine,
 )
@@ -199,7 +200,7 @@ def ecrire_tableaux(
     """Ecrit les tableaux du chapitre 6 dans un seul fichier Markdown."""
     chemin_synthese = Path(summary_path) if summary_path else PROJECT_ROOT / "results/summary.csv"
     synthese = pd.read_csv(chemin_synthese)
-    injectes = synthese[synthese.scenario != "none"]
+    injectes = _campagne_smd(synthese)
     if injectes.empty:
         raise ValueError(f"{chemin_synthese} ne contient aucun rejeu avec derive injectee")
 

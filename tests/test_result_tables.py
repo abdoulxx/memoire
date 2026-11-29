@@ -11,6 +11,7 @@ from src.evaluation.result_tables import _format, _table_synthese, ecrire_tablea
 
 def _rejeu(machine: str, scenario: str, strategie: str, seed: int, **valeurs: float) -> dict:
     ligne = {
+        "source": "smd",
         "machine": machine,
         "scenario": scenario,
         "strategy": strategie,

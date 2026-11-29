@@ -78,6 +78,17 @@ SAMPLING_INTERVAL_SECONDS = 60
 # --------------------------------------------------------------- utilitaires
 
 
+def _campagne_smd(table: pd.DataFrame) -> pd.DataFrame:
+    """Restreint a la campagne SMD sous derive injectee (12 machines x 4 scenarios).
+
+    `source == "smd"` exclut les lignes de session serveur (`source == "serveur"`,
+    scenario `reel`) que `session-replay` ajoute a `results/summary.csv` sans etre
+    une machine supplementaire de la campagne ; `scenario != "none"` seul ne les
+    filtrait pas.
+    """
+    return table[(table.source == "smd") & table.scenario.isin(SCENARIOS)]
+
+
 def _par_machine(summary: pd.DataFrame, colonnes: list[str]) -> pd.DataFrame:
     """Moyenne des graines, machine par machine (OBS06)."""
     presentes = [nom for nom in colonnes if nom in summary.columns]
@@ -275,7 +286,7 @@ def plot_cout_reentrainement(
     """
     chemin = Path(summary_path) if summary_path else PROJECT_ROOT / "results/summary.csv"
     synthese = pd.read_csv(chemin)
-    synthese = synthese[synthese.scenario != "none"]
+    synthese = _campagne_smd(synthese)
     colonnes = ["cost_n_retrains", "cost_retrain_seconds", "cost_n_promoted", "cost_n_rejected"]
     par_machine = _par_machine(synthese, colonnes)
 
@@ -339,7 +350,7 @@ def plot_f1_avant_apres(
     """
     chemin = Path(summary_path) if summary_path else PROJECT_ROOT / "results/summary.csv"
     synthese = pd.read_csv(chemin)
-    synthese = synthese[synthese.scenario != "none"]
+    synthese = _campagne_smd(synthese)
     par_machine = _par_machine(synthese, ["f1_before", "f1_after"])
 
     figure, paires = plt.subplots(1, 2, figsize=(11, 4.0), constrained_layout=True, sharey=True)
@@ -401,7 +412,7 @@ def plot_qualite_contre_cout(
     """
     chemin = Path(summary_path) if summary_path else PROJECT_ROOT / "results/summary.csv"
     synthese = pd.read_csv(chemin)
-    synthese = synthese[synthese.scenario != "none"]
+    synthese = _campagne_smd(synthese)
     par_machine = _par_machine(synthese, ["f1_after", "cost_retrain_seconds", "cost_n_retrains"])
 
     figure, axes = plt.subplots(figsize=(7.2, 4.6), constrained_layout=True)
